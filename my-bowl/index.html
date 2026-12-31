@@ -1,0 +1,1152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#C83226">
+<meta name="description" content="다복향 마라탕 테이블 게임 — 숫자 없이 감으로 맞히는 무게 감각 대결 «내 그릇 몇 g?»">
+<title>내 그릇 몇 g? — 다복향 마라탕</title>
+<style>
+/* 내 그릇 몇 g? — 다복향 마라탕 테이블 QR 게임 (2탄)
+   Self-contained single file: no external images, fonts, CDNs or API calls.
+   Warm cream paper + mala red (#C83226) + gold/charcoal. Top-down stainless bowl SVG. */
+:root{
+  --red:#C83226; --red-deep:#8F1D14;
+  --gold:#E3A93C; --gold-deep:#B07A1E; --gold-soft:#F7DC97;
+  --bg:#FBF1D9; --surface:#FFF9EC; --surface-2:#F5E6C4;
+  --text:#2A1A14; --text-soft:#6E5240; --line:#E2CBA0;
+  --on-red:#FFF8E8; --on-red-soft:rgba(255,248,232,.88);
+  --accent-text:#B81F17;
+  --track:#E9D6AE; --focus:#1B5FB8;
+  --shadow:rgba(90,40,15,.16);
+  --font-display:'Black Han Sans','Jua','Noto Sans KR',system-ui,sans-serif;
+  --font-round:'Jua','Black Han Sans','Noto Sans KR',system-ui,sans-serif;
+  --font-body:'Pretendard',system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --red:#D2382D; --red-deep:#7E130D;
+    --gold:#E8B44A; --gold-deep:#8F6216; --gold-soft:#F2D48B;
+    --bg:#17100C; --surface:#261811; --surface-2:#332116;
+    --text:#FBF1D9; --text-soft:#CDB795; --line:#4B3325;
+    --on-red:#FFF8E8; --on-red-soft:rgba(255,248,232,.82);
+    --accent-text:#F4695B;
+    --track:#3A281D; --focus:#8CB8FF;
+    --shadow:rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+button{font:inherit;color:inherit}
+p{margin:0}
+h1,h2,h3{margin:0;font-weight:400}
+
+.app{display:flex;flex-direction:column;min-height:100dvh;max-width:430px;margin:0 auto;background:var(--bg);position:relative;overflow-x:clip;box-shadow:0 0 40px rgba(60,30,10,.08)}
+main{display:flex;flex-direction:column;flex:1;min-width:0}
+.screen{display:flex;flex-direction:column;flex:1;min-width:0}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:30;background:var(--red);color:var(--on-red);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px 16px}
+.brand{display:flex;align-items:center;gap:7px;line-height:1}
+.brand-mark{width:30px;height:25px;flex:none;display:block}
+.brand-name{font-family:var(--font-round);font-size:20px;font-weight:800;letter-spacing:-.01em;color:var(--on-red);white-space:nowrap}
+.brand-name em{font-style:normal;color:var(--gold-soft)}
+.top-tag{font-family:var(--font-round);font-size:13.5px;font-weight:800;color:var(--red);background:var(--gold-soft);border-radius:999px;padding:4px 11px;white-space:nowrap;line-height:1.2}
+
+/* ---------- buttons ---------- */
+.btn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;border-radius:16px;border:0;font-family:var(--font-round);font-size:18px;font-weight:800;cursor:pointer;padding:6px 14px;width:100%;transition:transform .07s ease, box-shadow .07s ease, background .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn:active{transform:translateY(2px)}
+.btn:disabled{opacity:.42;box-shadow:none;cursor:default;transform:none}
+.btn:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.btn-primary{background:var(--red);color:var(--on-red);box-shadow:0 4px 0 var(--red-deep)}
+.btn-primary:active{box-shadow:0 2px 0 var(--red-deep)}
+.btn-big{min-height:56px;font-size:19.5px}
+.btn-yellow{background:var(--gold);color:#2A1A14;box-shadow:0 4px 0 var(--gold-deep)}
+.btn-yellow:active{box-shadow:0 2px 0 var(--gold-deep)}
+.btn-ghost{background:var(--surface);color:var(--text);border:2px solid var(--line)}
+.btn-sm{min-height:46px;font-size:16px}
+.btn-text{background:transparent;color:var(--text-soft);min-height:44px;font-size:14.5px;text-decoration:underline;text-underline-offset:3px}
+.fine{font-size:12.5px;color:var(--text-soft);text-align:center;line-height:1.5}
+
+/* ---------- start screen ---------- */
+.s-start{flex:1}
+.hero{position:relative;background:var(--red);color:var(--on-red);text-align:center;padding:4px 16px 16px;border-radius:0 0 30px 30px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg at 50% 38%, rgba(255,255,255,.06) 0 5deg, transparent 5deg 11deg);pointer-events:none}
+.hero>*{position:relative}
+.hero-kicker{font-size:12.5px;font-weight:700;letter-spacing:.05em;color:var(--gold-soft);margin-bottom:2px}
+.hero-title{font-family:var(--font-display);font-size:clamp(34px,10.6vw,46px);font-weight:900;line-height:1.12;letter-spacing:-.01em}
+.hero-title span{color:var(--gold-soft)}
+.hero-sub{font-size:15px;color:var(--on-red-soft);margin-top:2px}
+.hero-sub b{color:var(--on-red)}
+.hero-bowl{max-width:168px;margin:0 auto -10px;line-height:0}
+.hero-bowl svg{display:block;width:100%;height:auto}
+.sheet{padding:16px 14px 26px;display:flex;flex-direction:column;gap:14px}
+.pick-h{font-size:13.5px;font-weight:800;color:var(--text-soft);margin-bottom:6px;letter-spacing:.03em}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--surface);font-family:var(--font-round);font-size:19px;font-weight:800;cursor:pointer;padding:4px;line-height:1.15;transition:background .12s,border-color .12s,transform .06s;touch-action:manipulation}
+.seg-btn small{font-size:12px;font-weight:700;color:var(--text-soft)}
+.seg-btn.on{background:var(--red);border-color:var(--red);color:var(--on-red);box-shadow:0 3px 0 var(--red-deep)}
+.seg-btn.on small{color:var(--on-red-soft)}
+.seg-btn:active{transform:scale(.97)}
+.seg-btn:focus-visible,.mode-card:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border-radius:14px;border:2px solid var(--line);background:var(--surface);padding:10px 12px;cursor:pointer;min-height:80px;transition:background .12s,border-color .12s,transform .06s;touch-action:manipulation}
+.mode-card b{font-family:var(--font-round);font-size:17px;font-weight:800}
+.mode-card span{font-size:12.5px;color:var(--text-soft);line-height:1.35}
+.mode-card.on{border-color:var(--red);background:var(--surface-2)}
+.mode-card.on b{color:var(--accent-text)}
+.mode-card.on::after{content:"✓";position:absolute;top:8px;right:9px;width:20px;height:20px;border-radius:50%;background:var(--red);color:var(--on-red);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.mode-card:active{transform:scale(.98)}
+.best-strip{display:flex;flex-direction:column;align-items:center;gap:1px;background:var(--surface);border:2px dashed var(--line);border-radius:14px;padding:9px 12px;text-align:center}
+.best-label{font-size:12px;font-weight:800;color:var(--text-soft);letter-spacing:.04em}
+.best-val{font-size:16px;font-weight:800}
+.best-val b{color:var(--accent-text)}
+.best-sub{font-size:12px;color:var(--text-soft)}
+.how{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+.how h2{font-size:15px;font-weight:800;margin-bottom:7px}
+.how-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.how-list li{display:flex;gap:8px;font-size:14px;line-height:1.45;color:var(--text)}
+.how-list .n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--red);color:var(--on-red);font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.how-list b{font-weight:800}
+
+/* ---------- play screen ---------- */
+.s-play{flex:1}
+.play-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 2px}
+.play-tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tag-p{background:var(--red);color:var(--on-red);font-family:var(--font-round);font-weight:800;font-size:15px;padding:5px 12px;border-radius:999px;line-height:1.2}
+.tag-p.p2{background:#3B4A66}
+.tag-goal{background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13.5px;font-weight:700;color:var(--text-soft)}
+.tag-goal b{color:var(--accent-text);font-size:15px}
+.practice{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none;padding:4px 0;-webkit-tap-highlight-color:transparent}
+.sr-input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.switch{width:42px;height:24px;border-radius:999px;background:rgba(100,70,40,.28);position:relative;transition:background .15s;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--surface);transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.sr-input:checked + .switch{background:var(--gold-deep)}
+.sr-input:checked + .switch::after{transform:translateX(18px)}
+.sr-input:focus-visible + .switch{outline:3px solid var(--focus);outline-offset:2px}
+.practice-label{font-size:14px;font-weight:800;line-height:1.05;display:flex;flex-direction:column}
+.practice-label small{font-size:10.5px;font-weight:600;color:var(--text-soft)}
+
+.bowl-wrap{position:relative;padding:2px 12px 0}
+.bowl{display:block;width:100%;max-width:292px;margin:0 auto;height:auto;overflow:visible;transform-origin:50% 65%}
+.bowl.wobble{animation:bowlWob .26s ease-out}
+@keyframes bowlWob{0%{transform:scale(1)}45%{transform:scale(1.018,.986)}100%{transform:scale(1)}}
+.bowl-empty{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:64%;text-align:center;font-family:var(--font-round);font-size:14.5px;font-weight:800;color:#FFF3DC;text-shadow:0 1px 3px rgba(70,20,10,.65);pointer-events:none;line-height:1.35}
+.tok-anim{transform-box:fill-box;transform-origin:center}
+.tok-new{animation:tokDrop .45s cubic-bezier(.22,1.35,.36,1) both}
+@keyframes tokDrop{0%{transform:translateY(-110px) scale(.5);opacity:0}55%{transform:translateY(5px) scale(1.08);opacity:1}75%{transform:translateY(-4px) scale(.97)}100%{transform:translateY(0) scale(1)}}
+
+.practice-readout{margin:2px 14px 0;display:flex;align-items:baseline;justify-content:center;gap:8px;flex-wrap:wrap;background:var(--surface-2);border:2px dashed var(--gold-deep);border-radius:14px;padding:7px 12px;text-align:center}
+.pr-label{font-size:13px;font-weight:700;color:var(--text-soft)}
+.pr-weight{font-family:var(--font-display);font-size:28px;font-weight:900;color:var(--text);line-height:1}
+.pr-weight.over{color:var(--red)}
+.pr-left{font-size:13px;font-weight:800;color:var(--text-soft)}
+.pr-left.over{color:var(--red)}
+
+.count-line{display:flex;align-items:baseline;justify-content:center;gap:8px;flex-wrap:wrap;padding:6px 14px 0}
+.count-label{font-size:13px;font-weight:700;color:var(--text-soft)}
+.count-num{font-family:var(--font-round);font-size:20px;font-weight:800;color:var(--text)}
+.count-hint{font-size:12px;color:var(--text-soft)}
+
+.ingredients{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:8px 14px 0}
+.ing-btn{display:flex;align-items:center;gap:8px;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--surface);padding:5px 10px;cursor:pointer;text-align:left;touch-action:manipulation;transition:transform .06s, background .12s, border-color .12s;-webkit-tap-highlight-color:transparent}
+.ing-btn:active{transform:scale(.96);background:var(--surface-2);border-color:var(--gold-deep)}
+.ing-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.ing-emoji{font-size:24px;line-height:1;width:28px;text-align:center;flex:none}
+.ing-text{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.ing-text b{font-size:15.5px;font-weight:800;white-space:nowrap}
+.ing-text small{font-size:11.5px;color:var(--text-soft)}
+
+.edit-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 0}
+.weigh-wrap{padding:12px 14px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+
+/* ---------- handoff screen ---------- */
+.s-handoff{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 18px;text-align:center}
+.handoff-box{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:22px 16px;box-shadow:0 6px 16px var(--shadow);display:flex;flex-direction:column;gap:10px}
+.handoff-kicker{font-size:13px;font-weight:800;color:var(--text-soft);letter-spacing:.03em}
+.handoff-title{font-family:var(--font-display);font-size:32px;font-weight:900;line-height:1.2}
+.handoff-title span{color:var(--accent-text)}
+.handoff-sub{font-size:14px;color:var(--text-soft)}
+.handoff-seal{font-family:var(--font-round);font-size:17px;font-weight:800;background:var(--surface-2);border:2px dashed var(--line);border-radius:14px;padding:10px;margin:4px 0}
+.handoff-seal b{color:var(--accent-text)}
+
+/* ---------- result screen ---------- */
+.s-result{flex:1;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+.res-head{background:var(--red);color:var(--on-red);text-align:center;padding:12px 16px 22px;border-radius:0 0 26px 26px}
+.res-kicker{font-size:12.5px;font-weight:700;letter-spacing:.04em;color:var(--gold-soft)}
+.res-title{font-family:var(--font-display);font-size:clamp(30px,8.6vw,40px);font-weight:900;line-height:1.15;margin-top:2px}
+.scale-card{margin:-12px 14px 0;background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:14px 14px 12px;box-shadow:0 6px 16px var(--shadow);position:relative}
+.weigh-big{display:flex;align-items:baseline;justify-content:center;gap:3px}
+.weigh-num{font-family:var(--font-display);font-size:72px;font-weight:900;line-height:1;color:var(--accent-text);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.weigh-unit{font-family:var(--font-round);font-size:26px;font-weight:800;color:var(--text-soft)}
+.weigh-goal{text-align:center;font-size:14.5px;font-weight:700;color:var(--text-soft);margin-top:2px}
+.weigh-goal b{color:var(--text)}
+.weigh-goal span{color:var(--accent-text);font-weight:800}
+.gauge{padding:4px 2px 0}
+.gauge-track{position:relative;height:16px;border-radius:999px;background:var(--track);margin-top:22px}
+.gauge-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:linear-gradient(90deg,#E8B44A,#E3902E);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.gauge-fill.over{background:linear-gradient(90deg,#E3902E,#C83226)}
+.gauge-target{position:absolute;top:-5px;bottom:-5px;left:0;width:3px;background:var(--text);transform:translateX(-50%);border-radius:2px}
+.gauge-target span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:800;white-space:nowrap;background:var(--text);color:var(--bg);padding:1px 6px;border-radius:6px;line-height:1.35}
+.gauge-pin{position:absolute;top:-9px;left:0;width:16px;height:16px;border-radius:50%;background:var(--red);border:3px solid var(--surface);box-shadow:0 2px 4px rgba(0,0,0,.3);transform:translateX(-50%);transition:left .9s cubic-bezier(.2,.8,.2,1);box-sizing:border-box}
+.gauge-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--text-soft);margin-top:8px}
+.over-badge{margin:10px auto 0;width:max-content;max-width:100%;background:var(--red);color:var(--on-red);font-family:var(--font-round);font-size:16px;font-weight:800;padding:4px 14px;border-radius:999px;text-align:center;line-height:1.35}
+.over-badge small{font-family:var(--font-body);font-size:11.5px;font-weight:600;opacity:.92;margin-left:4px}
+.grade{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:1px;border-top:2px dashed var(--line);padding-top:10px;text-align:center}
+.grade b{font-family:var(--font-round);font-size:21px;font-weight:800;color:var(--text)}
+.grade span{font-size:13px;color:var(--text-soft)}
+.note-line{margin:8px auto 0;text-align:center;font-size:13.5px;font-weight:800;color:var(--accent-text)}
+.note-line.new{font-family:var(--font-round);font-size:17px}
+
+.duo-board{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:6px}
+.duo-side{display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:16px;border:2px solid var(--line);background:var(--surface);padding:12px 6px 10px;text-align:center;position:relative}
+.duo-side.win{border-color:var(--gold-deep);background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--gold)}
+.duo-side.win::after{content:"👑";position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:20px;line-height:1}
+.duo-tag{font-family:var(--font-round);font-size:13px;font-weight:800;padding:2px 10px;border-radius:999px;background:var(--red);color:var(--on-red);line-height:1.35}
+.duo-side.p2 .duo-tag{background:#3B4A66}
+.duo-weight{font-family:var(--font-display);font-size:38px;font-weight:900;line-height:1.05;color:var(--accent-text);font-variant-numeric:tabular-nums}
+.duo-weight small{font-family:var(--font-round);font-size:16px;color:var(--text-soft)}
+.duo-delta{font-size:14px;font-weight:800;color:var(--text)}
+.duo-grade{font-size:12.5px;color:var(--text-soft);line-height:1.35}
+.duo-flag{font-size:11.5px;font-weight:800;color:var(--on-red);background:var(--red);border-radius:999px;padding:1px 8px;margin-top:2px}
+.duo-vs{display:flex;align-items:center;font-family:var(--font-display);font-size:19px;font-weight:900;color:var(--text-soft)}
+.duo-target{text-align:center;font-size:12.5px;color:var(--text-soft);margin-top:8px}
+
+.breakdown{margin:12px 14px 0;border:2px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.breakdown summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px;font-size:14.5px;font-weight:800;cursor:pointer}
+.breakdown summary::-webkit-details-marker{display:none}
+.breakdown summary::after{content:"▾";font-size:14px;color:var(--text-soft);transition:transform .15s}
+.breakdown[open] summary::after{transform:rotate(180deg)}
+.bd-h{font-size:13px;font-weight:800;color:var(--text-soft);padding:8px 14px 0;border-top:1px dashed var(--line);margin:0}
+.bd-list{list-style:none;margin:0;padding:6px 14px 6px;display:flex;flex-direction:column;gap:4px}
+.bd-list li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;padding-top:4px;border-top:1px dashed var(--line)}
+.bd-list li:first-child{border-top:0;padding-top:0}
+.bd-name{font-weight:700}
+.bd-name b{color:var(--accent-text);font-weight:800}
+.bd-emoji{margin-right:3px}
+.bd-w{color:var(--text-soft);white-space:nowrap}
+.bd-w b{color:var(--text)}
+.breakdown-total{margin:0;padding:8px 14px 12px;font-size:13.5px;font-weight:700;color:var(--text-soft);border-top:1px dashed var(--line);text-align:right}
+.breakdown-total b{color:var(--text)}
+
+.price-card{margin:12px 14px 0;padding:11px 14px;border-radius:16px;background:var(--surface-2);display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.price-label{font-size:12.5px;font-weight:800;color:var(--text-soft);letter-spacing:.02em}
+.price-label small{font-weight:600;opacity:.85}
+.price-num{font-family:var(--font-round);font-size:22px;font-weight:800;color:var(--text);line-height:1.25}
+.price-note{font-size:11.5px;color:var(--text-soft)}
+
+.bet-line{margin:12px 14px 0;padding:10px 12px;border-radius:14px;border:2px dashed var(--red);background:var(--surface);color:var(--accent-text);font-family:var(--font-round);font-size:17px;font-weight:800;text-align:center;line-height:1.35}
+.best-line{margin:8px 14px 0;padding:9px 12px;border-radius:14px;background:var(--surface);border:2px solid var(--line);font-size:13.5px;font-weight:700;color:var(--text-soft);text-align:center}
+.best-line b{color:var(--accent-text)}
+.res-actions{padding:14px 14px 0;display:flex;flex-direction:column;gap:8px}
+
+/* ---------- countdown overlay ---------- */
+.countdown{position:fixed;inset:0;z-index:60;background:rgba(28,14,8,.9);color:var(--on-red);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center}
+.cd-kicker{font-size:15px;font-weight:700;color:var(--gold-soft)}
+.cd-num{font-family:var(--font-display);font-size:120px;font-weight:900;line-height:1;color:var(--gold)}
+.cd-num.pop{animation:cdPop .5s cubic-bezier(.2,1.4,.4,1) both}
+.cd-num.go{font-size:72px;color:var(--on-red);font-family:var(--font-round)}
+@keyframes cdPop{0%{transform:scale(.5);opacity:.2}60%{transform:scale(1.14);opacity:1}100%{transform:scale(1);opacity:1}}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,14px);background:#2A1A14;color:#FFF8E8;font-size:14px;font-weight:700;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:80;max-width:88vw;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.toast.show{opacity:.96;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  .tok-new{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand" aria-label="다복향 마라탕">
+      <svg class="brand-mark" viewBox="0 0 44 36" aria-hidden="true">
+        <path d="M4 27 C 8 10 26 3 39 11 C 29 11 17 15 13 30 Z" fill="#FFF8E8"/>
+        <circle cx="37" cy="16" r="4" fill="#F7DC97"/>
+        <path d="M10 6 L20 13 M16 2 L24 11" stroke="#FFF8E8" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-name">다복향 <em>마라탕</em></span>
+    </div>
+    <span class="top-tag">내 그릇 몇 g?</span>
+  </header>
+
+  <main>
+    <!-- ================= 시작 ================= -->
+    <section class="screen s-start" data-screen="start" id="s-start">
+      <div class="hero">
+        <p class="hero-kicker">다복향 테이블 게임 · 15초 승부</p>
+        <h1 class="hero-title">내 그릇 <span>몇 g?</span></h1>
+        <p class="hero-sub">숫자 없이 감으로 맞히는 <b>무게 감각 대결</b></p>
+        <div class="hero-bowl" aria-hidden="true">
+          <svg viewBox="0 0 340 270">
+            <defs>
+              <radialGradient id="hSteelRim" cx="38%" cy="30%" r="80%">
+                <stop offset="0%" stop-color="#FFFFFF"/><stop offset="38%" stop-color="#DDE2E6"/><stop offset="72%" stop-color="#A9B2BA"/><stop offset="100%" stop-color="#7E8892"/>
+              </radialGradient>
+              <radialGradient id="hSteelIn" cx="50%" cy="42%" r="62%">
+                <stop offset="0%" stop-color="#F5F7F8"/><stop offset="60%" stop-color="#C3CCD4"/><stop offset="100%" stop-color="#8E99A3"/>
+              </radialGradient>
+              <radialGradient id="hBroth" cx="46%" cy="38%" r="70%">
+                <stop offset="0%" stop-color="#F08A4B"/><stop offset="55%" stop-color="#D8532D"/><stop offset="100%" stop-color="#9C2A19"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="170" cy="246" rx="118" ry="12" fill="rgba(0,0,0,.20)"/>
+            <ellipse cx="170" cy="134" rx="130" ry="114" fill="#7E8892"/>
+            <ellipse cx="170" cy="128" rx="130" ry="114" fill="url(#hSteelRim)" stroke="#5C6670" stroke-width="1.5"/>
+            <ellipse cx="170" cy="127" rx="115" ry="99" fill="url(#hSteelIn)" stroke="#8B959E" stroke-width="1.5"/>
+            <ellipse cx="170" cy="125" rx="106" ry="90" fill="url(#hBroth)"/>
+            <path d="M96 96 Q 124 66 172 62" fill="none" stroke="rgba(255,255,255,.32)" stroke-width="5" stroke-linecap="round"/>
+            <g transform="translate(130 138)"><circle r="15" fill="#5FA83E" stroke="rgba(42,26,20,.35)" stroke-width="1.5"/><text y="6" text-anchor="middle" font-size="17">🥬</text></g>
+            <g transform="translate(196 104)"><circle r="15" fill="#F0E3C2" stroke="rgba(42,26,20,.35)" stroke-width="1.5"/><text y="6" text-anchor="middle" font-size="17">🍄</text></g>
+            <g transform="translate(213 150)"><circle r="15" fill="#C84A3A" stroke="rgba(42,26,20,.35)" stroke-width="1.5"/><text y="6" text-anchor="middle" font-size="17">🥩</text></g>
+            <g transform="translate(146 96)"><circle r="15" fill="#F2C84B" stroke="rgba(42,26,20,.35)" stroke-width="1.5"/><text y="6" text-anchor="middle" font-size="17">🧀</text></g>
+            <g transform="translate(168 160)"><circle r="15" fill="#F2E2C9" stroke="rgba(42,26,20,.35)" stroke-width="1.5"/><text y="6" text-anchor="middle" font-size="17">🥚</text></g>
+            <path d="M52 92 A 130 114 0 0 1 132 24" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="sheet">
+        <section class="pick">
+          <h2 class="pick-h">목표 무게</h2>
+          <div class="seg" role="radiogroup" aria-label="목표 무게">
+            <button class="seg-btn" type="button" role="radio" data-target="350" aria-checked="false">350g<small>소식</small></button>
+            <button class="seg-btn" type="button" role="radio" data-target="500" aria-checked="false">500g<small>기본</small></button>
+            <button class="seg-btn" type="button" role="radio" data-target="700" aria-checked="false">700g<small>푸짐</small></button>
+          </div>
+        </section>
+
+        <section class="pick">
+          <h2 class="pick-h">모드</h2>
+          <div class="modes" role="radiogroup" aria-label="게임 모드">
+            <button class="mode-card" type="button" role="radio" data-mode="solo" aria-checked="false">
+              <b>1인 도전</b>
+              <span>혼자서 목표 무게에 딱! 최고 기록 도전</span>
+            </button>
+            <button class="mode-card" type="button" role="radio" data-mode="duo" aria-checked="false">
+              <b>2인 대결</b>
+              <span>같은 폰으로 번갈아 담기 · 가까운 쪽 승리</span>
+            </button>
+          </div>
+        </section>
+
+        <div class="best-strip" id="start-best" aria-live="polite"></div>
+
+        <button class="btn btn-primary btn-big" id="btn-start" type="button">1인 도전 시작</button>
+
+        <div class="how">
+          <h2>이렇게 해요</h2>
+          <ol class="how-list">
+            <li><span class="n">1</span><div>재료 버튼을 눌러 그릇에 담으세요. <b>무게 숫자는 안 보여요</b> — 감으로!</div></li>
+            <li><span class="n">2</span><div>목표(기본 500g)에 딱 맞으면 <b>저울에 올리기!</b>를 누르세요.</div></li>
+            <li><span class="n">3</span><div>오차가 작을수록 등급 UP. 목표를 넘기면 <b>'배터짐 주의!' 판정 오차 +20g</b>.</div></li>
+            <li><span class="n">4</span><div>2인 대결은 번갈아 담고 둘 다 올린 뒤 공개. <b>꼴찌가 사이다/꿔바로우(소) 쏘기!</b></div></li>
+          </ol>
+        </div>
+
+        <p class="fine">다복향 마라탕 · 내 그릇 몇 g? 시제품 · 기록은 이 기기에만 저장돼요</p>
+      </div>
+    </section>
+
+    <!-- ================= 게임 ================= -->
+    <section class="screen s-play" data-screen="play" id="s-play" hidden>
+      <div class="play-head">
+        <div class="play-tags">
+          <span class="tag-p" id="play-turn">1인 도전</span>
+          <span class="tag-goal">목표 <b id="play-goal">500g</b></span>
+        </div>
+        <label class="practice" for="practice-toggle">
+          <input type="checkbox" id="practice-toggle" class="sr-input">
+          <span class="switch" aria-hidden="true"></span>
+          <span class="practice-label">연습<small>무게 보기</small></span>
+        </label>
+      </div>
+
+      <div class="bowl-wrap">
+        <svg class="bowl" id="bowl" viewBox="0 0 340 270" role="img" aria-label="재료를 담는 스테인리스 마라탕 볼">
+          <defs>
+            <radialGradient id="steelRim" cx="38%" cy="30%" r="80%">
+              <stop offset="0%" stop-color="#FFFFFF"/><stop offset="38%" stop-color="#DDE2E6"/><stop offset="72%" stop-color="#A9B2BA"/><stop offset="100%" stop-color="#7E8892"/>
+            </radialGradient>
+            <radialGradient id="steelIn" cx="50%" cy="42%" r="62%">
+              <stop offset="0%" stop-color="#F5F7F8"/><stop offset="60%" stop-color="#C3CCD4"/><stop offset="100%" stop-color="#8E99A3"/>
+            </radialGradient>
+            <radialGradient id="broth" cx="46%" cy="38%" r="70%">
+              <stop offset="0%" stop-color="#F08A4B"/><stop offset="55%" stop-color="#D8532D"/><stop offset="100%" stop-color="#9C2A19"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="170" cy="246" rx="118" ry="12" fill="rgba(74,40,15,.22)"/>
+          <ellipse cx="170" cy="134" rx="130" ry="114" fill="#7E8892"/>
+          <ellipse cx="170" cy="128" rx="130" ry="114" fill="url(#steelRim)" stroke="#5C6670" stroke-width="1.5"/>
+          <ellipse cx="170" cy="127" rx="115" ry="99" fill="url(#steelIn)" stroke="#8B959E" stroke-width="1.5"/>
+          <ellipse cx="170" cy="125" rx="106" ry="90" fill="url(#broth)"/>
+          <path d="M96 96 Q 124 66 172 62" fill="none" stroke="rgba(255,255,255,.32)" stroke-width="5" stroke-linecap="round"/>
+          <g id="tokens"></g>
+          <path d="M52 92 A 130 114 0 0 1 132 24" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+          <path d="M286 168 A 130 114 0 0 1 240 224" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+        </svg>
+        <p class="bowl-empty" id="bowl-empty">재료를 눌러<br>담아 보세요</p>
+      </div>
+
+      <div class="practice-readout" id="practice-readout" hidden aria-live="polite">
+        <span class="pr-label">지금 내 그릇</span>
+        <b class="pr-weight" id="live-weight">0g</b>
+        <span class="pr-left" id="live-left">목표까지 500g</span>
+      </div>
+
+      <div class="count-line" aria-live="polite">
+        <span class="count-label">담은 재료</span>
+        <b class="count-num" id="count-num">0개</b>
+        <span class="count-hint" id="count-hint">무게는 안 보여요 · 감으로!</span>
+      </div>
+
+      <div class="ingredients" id="ingredients" role="group" aria-label="재료 담기"></div>
+
+      <div class="edit-row">
+        <button class="btn btn-ghost btn-sm" id="btn-undo" type="button" disabled>↩ 하나 빼기</button>
+        <button class="btn btn-ghost btn-sm" id="btn-clear" type="button" disabled>🗑 비우기</button>
+      </div>
+
+      <div class="weigh-wrap">
+        <button class="btn btn-primary btn-big" id="btn-weigh" type="button" disabled>저울에 올리기!</button>
+        <p class="fine" id="play-fine">목표를 넘기면 '배터짐 주의!' 판정 오차 +20g</p>
+      </div>
+    </section>
+
+    <!-- ================= 2P 건네기 ================= -->
+    <section class="screen s-handoff" data-screen="handoff" id="s-handoff" hidden>
+      <div class="handoff-box">
+        <p class="handoff-kicker">1P 그릇 봉인 완료 🔒</p>
+        <h2 class="handoff-title">폰을 <span>2P</span>에게<br>넘겨주세요</h2>
+        <p class="handoff-sub">1P의 무게는 2P가 다 담은 뒤에 함께 공개돼요.</p>
+        <div class="handoff-seal" id="handoff-seal">1P · 목표 500g · <b>??? g</b></div>
+        <button class="btn btn-primary btn-big" id="btn-p2-start" type="button">2P 시작!</button>
+        <button class="btn btn-text" id="btn-handoff-cancel" type="button">처음부터 다시</button>
+      </div>
+    </section>
+
+    <!-- ================= 결과 ================= -->
+    <section class="screen s-result" data-screen="result" id="s-result" hidden>
+      <div class="res-head">
+        <p class="res-kicker" id="res-kicker">1인 도전 · 목표 500g</p>
+        <h2 class="res-title" id="res-title">저울 결과</h2>
+      </div>
+
+      <div class="scale-card">
+        <!-- 1인 결과 -->
+        <div id="res-solo">
+          <div class="weigh-big"><span class="weigh-num" id="solo-num">0</span><span class="weigh-unit">g</span></div>
+          <p class="weigh-goal">목표 <b id="solo-goal">500g</b> · <span id="solo-delta">0g</span></p>
+          <div class="gauge" aria-hidden="true">
+            <div class="gauge-track">
+              <div class="gauge-fill" id="solo-fill"></div>
+              <div class="gauge-target" id="solo-target-mark"><span id="solo-target-label">500g</span></div>
+              <div class="gauge-pin" id="solo-pin"></div>
+            </div>
+            <div class="gauge-ends"><span>0g</span><span id="solo-max">750g</span></div>
+          </div>
+          <p class="over-badge" id="solo-over" hidden>배터짐 주의!<small>초과 페널티 +20g</small></p>
+          <div class="grade">
+            <b id="solo-grade-name">판정 오차</b>
+            <span id="solo-grade-sub"></span>
+          </div>
+          <p class="note-line" id="solo-note" hidden></p>
+        </div>
+
+        <!-- 2인 결과 -->
+        <div id="res-duo" hidden>
+          <div class="duo-board">
+            <div class="duo-side" id="duo-1">
+              <span class="duo-tag">1P</span>
+              <span class="duo-weight"><b id="d1-w">0</b><small>g</small></span>
+              <span class="duo-delta" id="d1-delta"></span>
+              <span class="duo-grade" id="d1-grade"></span>
+              <span class="duo-flag" id="d1-flag" hidden>배터짐 주의!</span>
+            </div>
+            <div class="duo-vs" aria-hidden="true">VS</div>
+            <div class="duo-side p2" id="duo-2">
+              <span class="duo-tag">2P</span>
+              <span class="duo-weight"><b id="d2-w">0</b><small>g</small></span>
+              <span class="duo-delta" id="d2-delta"></span>
+              <span class="duo-grade" id="d2-grade"></span>
+              <span class="duo-flag" id="d2-flag" hidden>배터짐 주의!</span>
+            </div>
+          </div>
+          <p class="duo-target" id="duo-target">목표 500g · 판정 오차(초과 시 +20g)가 작은 쪽 승리</p>
+        </div>
+      </div>
+
+      <details class="breakdown" id="breakdown">
+        <summary id="bd-summary">재료별 실제 무게 보기</summary>
+        <div id="breakdown-body"></div>
+      </details>
+
+      <div class="price-card">
+        <span class="price-label">가상 예상 금액 <small>참고용</small></span>
+        <b class="price-num" id="price-num">-</b>
+        <span class="price-note">100g당 1,800원 기준 · 실제 매장 가격과 다를 수 있음</span>
+      </div>
+
+      <p class="bet-line" id="bet-line"></p>
+      <p class="best-line" id="best-line"></p>
+
+      <div class="res-actions">
+        <button class="btn btn-primary btn-big" id="btn-again" type="button">한 판 더!</button>
+        <button class="btn btn-yellow" id="btn-copy" type="button">결과 복사</button>
+        <button class="btn btn-text" id="btn-home" type="button">처음으로</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="countdown" id="countdown" hidden aria-live="assertive">
+    <p class="cd-kicker">잠시 후 저울 공개</p>
+    <div class="cd-num" id="cd-num">3</div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* ---------- 게임 데이터 ---------- */
+  var INGREDIENTS = [
+    { id:'qingcai',   emoji:'🥬', name:'청경채',   unit:'1포기', base:42, v:0.12, color:'#5FA83E' },
+    { id:'enoki',     emoji:'🍄', name:'팽이버섯', unit:'1줌',   base:48, v:0.12, color:'#F0E3C2' },
+    { id:'woodear',   emoji:'🍄', name:'목이버섯', unit:'1꼬리', base:18, v:0.15, color:'#6B4632' },
+    { id:'lotus',     emoji:'🥔', name:'연근',     unit:'3조각', base:28, v:0.12, color:'#EBC9A0' },
+    { id:'fenmo',     emoji:'🥢', name:'분모자',   unit:'1장',   base:25, v:0.12, color:'#C9D6E8' },
+    { id:'dangmyeon', emoji:'🍜', name:'중국당면', unit:'1뭉',   base:34, v:0.12, color:'#D9B77A' },
+    { id:'quail',     emoji:'🥚', name:'메추리알', unit:'1개',   base:10, v:0.10, color:'#F2E2C9' },
+    { id:'beef',      emoji:'🥩', name:'우삼겹',   unit:'1줌',   base:38, v:0.13, color:'#C84A3A' },
+    { id:'cheesetteok', emoji:'🧀', name:'치즈떡', unit:'1개',   base:20, v:0.10, color:'#F2C84B' },
+    { id:'fishball',  emoji:'🐟', name:'피쉬볼',   unit:'1개',   base:16, v:0.12, color:'#F5EDE0' }
+  ];
+  var ING = {};
+  INGREDIENTS.forEach(function(it, i){ it.idx = i; ING[it.id] = it; });
+
+  var TARGETS = [350, 500, 700];
+  var PRICE_PER_100G = 1800;   /* 가상 예상 금액 기준 */
+  var MAX_ITEMS = 60;
+  var OVER_PENALTY = 20;
+  var URL_GAME = 'https://maindabokhyang-pixel.github.io/Dabokhyang/my-bowl/';
+  var SVGNS = 'http://www.w3.org/2000/svg';
+
+  /* ---------- 저장 (기록·설정만. 로드 시점에는 쓰지 않음) ---------- */
+  var K = { best:'mb:best:v1', pref:'mb:pref:v1' };
+  function read(k){ try{ var v = localStorage.getItem(k); return v == null ? null : JSON.parse(v); }catch(e){ return null; } }
+  function write(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+  var state = {
+    screen:'start',
+    target:500,
+    mode:'solo',
+    practice:false,
+    turn:1,
+    items:[],
+    bowls:{ 1:null, 2:null },
+    lastResult:null,
+    best:null
+  };
+
+  (function initSaved(){
+    var b = read(K.best);
+    if (b && typeof b.err === 'number' && typeof b.weight === 'number' && typeof b.target === 'number') state.best = b;
+    var p = read(K.pref);
+    if (p) {
+      if (TARGETS.indexOf(p.target) !== -1) state.target = p.target;
+      if (p.mode === 'solo' || p.mode === 'duo') state.mode = p.mode;
+    }
+  })();
+
+  /* ---------- 유틸 ---------- */
+  function comma(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function todayStr(){
+    var d = new Date();
+    var m = String(d.getMonth() + 1); if (m.length < 2) m = '0' + m;
+    var dd = String(d.getDate()); if (dd.length < 2) dd = '0' + dd;
+    return d.getFullYear() + '-' + m + '-' + dd;
+  }
+  function bowlTotal(items){ return items.reduce(function(s, it){ return s + it.w; }, 0); }
+  function rollWeight(ing){
+    var f = 1 + (Math.random() * 2 - 1) * ing.v;
+    return Math.max(1, Math.round(ing.base * f));
+  }
+  function priceOf(weight){
+    var r = Math.round((weight * PRICE_PER_100G / 100) / 100) * 100;
+    return Math.max(100, r);
+  }
+  function pickBet(){
+    var bets = ['사이다', '꿔바로우(소)'];
+    return bets[Math.floor(Math.random() * bets.length)];
+  }
+  function gradeOf(judged, over){
+    if (judged <= 10) return { name:'신의 손!', sub:'거의 저울 수준의 감각이에요' };
+    if (judged <= 30) return { name:'마라탕 고수', sub:'한 그릇 장인 다 됐어요' };
+    if (judged <= 60) return { name:'무난한 한 그릇', sub:'맛있게 먹을 수 있는 무게예요' };
+    if (judged <= 100) return { name: over ? '조금만 덜!' : '조금만 더!', sub:'한 번 더 담으면 딱일지도' };
+    return { name: over ? '사장님, 과식이에요!' : '사장님, 아직 배고파요!', sub:'다음 판엔 꼭 맞춰 봐요' };
+  }
+  function evaluate(rec, target){
+    var raw = rec.total - target;
+    var abs = Math.abs(raw);
+    var over = raw > 0;
+    var penalty = over ? OVER_PENALTY : 0;
+    var judged = abs + penalty;
+    return { total: rec.total, raw: raw, abs: abs, over: over, penalty: penalty, judged: judged, grade: gradeOf(judged, over) };
+  }
+  function deltaText(ev){
+    if (ev.raw === 0) return '딱 맞았어요! 0g';
+    return ev.abs + 'g ' + (ev.over ? '초과' : '부족');
+  }
+
+  /* ---------- 토스트 ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 1900);
+  }
+
+  /* ---------- 화면 전환 ---------- */
+  function showScreen(name){
+    $$('.screen').forEach(function(s){ s.hidden = s.dataset.screen !== name; });
+    state.screen = name;
+    try { window.scrollTo(0, 0); } catch(e){}
+  }
+
+  /* ---------- 볼 그리기 ---------- */
+  function tokenPos(i){
+    var total = 64;
+    var k = i % total;
+    var r = Math.sqrt((k + 0.5) / total);
+    var ang = k * 2.399963229728653; /* golden angle */
+    return { x: 170 + Math.cos(ang) * r * 86, y: 125 + Math.sin(ang) * r * 72 };
+  }
+  function makeToken(item, i, animate){
+    var ing = ING[item.id];
+    var p = tokenPos(i);
+    var g = document.createElementNS(SVGNS, 'g');
+    g.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ')');
+    var inner = document.createElementNS(SVGNS, 'g');
+    inner.setAttribute('class', 'tok-anim' + (animate ? ' tok-new' : ''));
+    var c = document.createElementNS(SVGNS, 'circle');
+    c.setAttribute('r', '13.5');
+    c.setAttribute('fill', ing.color);
+    c.setAttribute('stroke', 'rgba(42,26,20,.38)');
+    c.setAttribute('stroke-width', '1.5');
+    inner.appendChild(c);
+    var t = document.createElementNS(SVGNS, 'text');
+    t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('y', '5.5');
+    t.setAttribute('font-size', '15');
+    t.textContent = ing.emoji;
+    inner.appendChild(t);
+    g.appendChild(inner);
+    return g;
+  }
+  function renderBowl(animateLast){
+    var layer = $('#tokens');
+    while (layer.firstChild) layer.removeChild(layer.firstChild);
+    state.items.forEach(function(it, i){
+      layer.appendChild(makeToken(it, i, animateLast && i === state.items.length - 1));
+    });
+    $('#bowl-empty').hidden = state.items.length > 0;
+  }
+  function wobbleBowl(){
+    var b = $('#bowl');
+    b.classList.remove('wobble');
+    void b.getBoundingClientRect();
+    b.classList.add('wobble');
+  }
+
+  /* ---------- 재료 버튼 ---------- */
+  function buildIngredients(){
+    var wrap = $('#ingredients');
+    INGREDIENTS.forEach(function(ing){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ing-btn';
+      b.setAttribute('data-id', ing.id);
+      b.setAttribute('aria-label', ing.name + ' ' + ing.unit + ' 담기');
+      var em = document.createElement('span');
+      em.className = 'ing-emoji'; em.setAttribute('aria-hidden', 'true'); em.textContent = ing.emoji;
+      var tx = document.createElement('span');
+      tx.className = 'ing-text';
+      var nm = document.createElement('b'); nm.textContent = ing.name;
+      var un = document.createElement('small'); un.textContent = ing.unit;
+      tx.appendChild(nm); tx.appendChild(un);
+      b.appendChild(em); b.appendChild(tx);
+      b.addEventListener('click', function(){ addIngredient(ing.id); });
+      wrap.appendChild(b);
+    });
+  }
+
+  function addIngredient(id){
+    if (state.screen !== 'play') return;
+    if (state.items.length >= MAX_ITEMS) { toast('그릇이 가득 찼어요! 이제 저울에 올려 보세요'); return; }
+    var ing = ING[id];
+    if (!ing) return;
+    var w = rollWeight(ing);
+    state.items.push({ id: id, w: w });
+    renderBowl(true);
+    wobbleBowl();
+    updatePlayUI();
+    if (state.practice) toast(ing.name + ' ' + w + 'g 담았어요');
+  }
+  function undoIngredient(){
+    if (state.screen !== 'play' || state.items.length === 0) return;
+    state.items.pop();
+    renderBowl(false);
+    updatePlayUI();
+  }
+  function clearBowl(){
+    if (state.screen !== 'play' || state.items.length === 0) return;
+    state.items = [];
+    renderBowl(false);
+    updatePlayUI();
+  }
+
+  /* ---------- 게임 화면 UI ---------- */
+  function updatePlayHead(){
+    var turnEl = $('#play-turn');
+    if (state.mode === 'solo') {
+      turnEl.textContent = '1인 도전';
+      turnEl.classList.remove('p2');
+    } else {
+      turnEl.textContent = (state.turn === 1 ? '1P' : '2P') + ' 차례';
+      turnEl.classList.toggle('p2', state.turn === 2);
+    }
+    $('#play-goal').textContent = state.target + 'g';
+  }
+
+  function updatePlayUI(){
+    var n = state.items.length;
+    var total = bowlTotal(state.items);
+    $('#count-num').textContent = n + '개';
+    $('#btn-undo').disabled = n === 0;
+    $('#btn-clear').disabled = n === 0;
+    $('#btn-weigh').disabled = n === 0;
+
+    var pr = $('#practice-readout');
+    var lw = $('#live-weight'), ll = $('#live-left');
+    if (state.practice) {
+      pr.hidden = false;
+      lw.textContent = total + 'g';
+      var left = state.target - total;
+      if (left >= 0) {
+        ll.textContent = '목표까지 ' + left + 'g';
+        ll.classList.remove('over');
+        lw.classList.remove('over');
+      } else {
+        ll.textContent = '목표를 ' + (-left) + 'g 넘었어요!';
+        ll.classList.add('over');
+        lw.classList.add('over');
+      }
+    } else {
+      pr.hidden = true;
+    }
+    $('#count-hint').textContent = state.practice ? '연습 모드 · 기록 미저장' : '무게는 안 보여요 · 감으로!';
+  }
+
+  /* ---------- 시작 화면 ---------- */
+  function renderBestStrip(){
+    var el = $('#start-best');
+    if (state.best) {
+      var overBest = state.best.weight > state.best.target;
+      var g = gradeOf(state.best.err, overBest);
+      el.innerHTML = '<span class="best-label">내 최고 기록</span>' +
+        '<span class="best-val"><b>' + state.best.err + 'g</b> 판정 오차 · ' + g.name + '</span>' +
+        '<span class="best-sub">목표 ' + state.best.target + 'g · ' + (state.best.date || '') + '</span>';
+    } else {
+      el.innerHTML = '<span class="best-label">내 최고 기록</span>' +
+        '<span class="best-val">아직 기록이 없어요</span>' +
+        '<span class="best-sub">첫 그릇을 담아 보세요!</span>';
+    }
+  }
+  function reflectStartUI(){
+    $$('.seg-btn').forEach(function(b){
+      var on = Number(b.dataset.target) === state.target;
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.classList.toggle('on', on);
+    });
+    $$('.mode-card').forEach(function(b){
+      var on = b.dataset.mode === state.mode;
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.classList.toggle('on', on);
+    });
+    $('#btn-start').textContent = (state.mode === 'solo' ? '1인 도전 시작' : '2인 대결 시작') + ' · 목표 ' + state.target + 'g';
+    renderBestStrip();
+  }
+  function persistPref(){ write(K.pref, { target: state.target, mode: state.mode }); }
+
+  /* ---------- 게임 시작 ---------- */
+  function beginGame(){
+    state.items = [];
+    state.bowls = { 1:null, 2:null };
+    state.turn = 1;
+    state.lastResult = null;
+    state.practice = false;
+    $('#practice-toggle').checked = false;
+    renderBowl(false);
+    updatePlayHead();
+    updatePlayUI();
+    showScreen('play');
+  }
+
+  /* ---------- 저울에 올리기 ---------- */
+  function weigh(){
+    if (state.screen !== 'play') return;
+    if (state.items.length === 0) { toast('먼저 재료를 담아 주세요!'); return; }
+    var rec = { items: state.items.slice(), total: bowlTotal(state.items) };
+    if (state.mode === 'solo') {
+      finishSolo(rec);
+    } else if (state.turn === 1) {
+      state.bowls[1] = rec;
+      state.items = [];
+      renderBowl(false);
+      updatePlayUI();
+      showHandoff();
+    } else {
+      state.bowls[2] = rec;
+      state.items = [];
+      renderBowl(false);
+      updatePlayUI();
+      runCountdown(function(){ finishDuo(state.bowls[1], state.bowls[2]); });
+    }
+  }
+
+  function showHandoff(){
+    $('#handoff-seal').innerHTML = '1P · 목표 ' + state.target + 'g · <b>??? g</b> 봉인';
+    showScreen('handoff');
+  }
+
+  /* ---------- 카운트다운 공개 연출 ---------- */
+  var cdTimer = null;
+  function runCountdown(done){
+    var box = $('#countdown'), num = $('#cd-num');
+    box.hidden = false;
+    var seq = ['3', '2', '1', '공개!'];
+    var step = 0;
+    function next(){
+      if (step >= seq.length) {
+        box.hidden = true;
+        cdTimer = null;
+        done();
+        return;
+      }
+      var v = seq[step];
+      num.textContent = v;
+      num.classList.remove('pop', 'go');
+      void num.offsetWidth;
+      num.classList.add('pop');
+      if (v === '공개!') num.classList.add('go');
+      var ms = v === '공개!' ? 640 : 680;
+      step++;
+      cdTimer = setTimeout(next, ms);
+    }
+    next();
+  }
+
+  /* ---------- 숫자 카운트업 ---------- */
+  function countUp(el, to, dur){
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = to; return; }
+    var start = null;
+    function step(ts){
+      if (start === null) start = ts;
+      var p = Math.min(1, (ts - start) / dur);
+      var e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(to * e);
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = to;
+    }
+    el.textContent = '0';
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- 재료별 내역 ---------- */
+  function breakdownHtml(items){
+    var order = [], groups = {};
+    items.forEach(function(it){
+      if (!groups[it.id]) { groups[it.id] = []; order.push(it.id); }
+      groups[it.id].push(it.w);
+    });
+    var html = '<ul class="bd-list">';
+    order.forEach(function(id){
+      var ing = ING[id], ws = groups[id];
+      var sum = ws.reduce(function(a, b){ return a + b; }, 0);
+      var detail = ws.length === 1 ? (ws[0] + 'g') : (ws.join('g + ') + 'g');
+      html += '<li><span class="bd-name"><span class="bd-emoji" aria-hidden="true">' + ing.emoji + '</span>' + ing.name +
+        ' <b>×' + ws.length + '</b></span><span class="bd-w">' + detail + ' = <b>' + sum + 'g</b></span></li>';
+    });
+    html += '</ul>';
+    return html;
+  }
+
+  /* ---------- 1인 결과 ---------- */
+  function finishSolo(rec){
+    var ev = evaluate(rec, state.target);
+    ev.items = rec.items;
+    ev.mode = 'solo';
+    ev.target = state.target;
+    ev.practice = state.practice;
+    ev.date = todayStr();
+
+    ev.newBest = false;
+    if (!state.practice) {
+      if (!state.best || ev.judged < state.best.err) {
+        ev.newBest = true;
+        state.best = { err: ev.judged, weight: ev.total, target: state.target, date: ev.date };
+        write(K.best, state.best);
+      }
+    }
+    state.lastResult = ev;
+    renderSoloResult(ev);
+    showScreen('result');
+  }
+
+  function renderSoloResult(ev){
+    $('#res-solo').hidden = false;
+    $('#res-duo').hidden = true;
+    $('#res-kicker').textContent = '1인 도전 · 목표 ' + ev.target + 'g' + (ev.practice ? ' · 연습 모드' : '');
+    $('#res-title').textContent = ev.grade.name;
+
+    $('#solo-goal').textContent = ev.target + 'g';
+    $('#solo-delta').textContent = deltaText(ev);
+    $('#solo-target-label').textContent = ev.target + 'g';
+
+    var max = Math.max(Math.ceil((ev.target * 1.5) / 50) * 50, Math.ceil((ev.total + 60) / 50) * 50);
+    var pinPct = Math.min(100, (ev.total / max) * 100);
+    var tgtPct = (ev.target / max) * 100;
+    $('#solo-max').textContent = max + 'g';
+    $('#solo-target-mark').style.left = tgtPct + '%';
+
+    var fill = $('#solo-fill'), pin = $('#solo-pin');
+    fill.classList.toggle('over', ev.over);
+    fill.style.transition = 'none'; pin.style.transition = 'none';
+    fill.style.width = '0%'; pin.style.left = '0%';
+    void fill.offsetWidth;
+    fill.style.transition = ''; pin.style.transition = '';
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        fill.style.width = pinPct + '%';
+        pin.style.left = pinPct + '%';
+      });
+    });
+
+    countUp($('#solo-num'), ev.total, 900);
+
+    $('#solo-over').hidden = !ev.over;
+
+    $('#solo-grade-name').textContent = '판정 오차 ' + ev.judged + 'g';
+    var gsub = ev.grade.sub;
+    if (ev.penalty) gsub += ' (실제 오차 ' + ev.abs + 'g + 초과 페널티 ' + ev.penalty + 'g)';
+    $('#solo-grade-sub').textContent = gsub;
+
+    var note = $('#solo-note');
+    if (ev.newBest) {
+      note.hidden = false; note.classList.add('new');
+      note.textContent = 'NEW 최고 기록!';
+    } else if (ev.practice) {
+      note.hidden = false; note.classList.remove('new');
+      note.textContent = '연습 모드라 기록에 저장되지 않았어요';
+    } else {
+      note.hidden = true;
+    }
+
+    $('#bd-summary').textContent = '재료별 실제 무게 보기 · ' + ev.items.length + '개';
+    var totalTxt = ev.raw === 0 ? '딱 맞았어요!' : ('목표보다 ' + ev.abs + 'g ' + (ev.over ? '많아요' : '적어요'));
+    $('#breakdown-body').innerHTML = breakdownHtml(ev.items) +
+      '<p class="breakdown-total">합계 <b>' + ev.total + 'g</b> · 목표 ' + ev.target + 'g · ' + totalTxt + '</p>';
+
+    $('#price-num').textContent = '약 ' + comma(priceOf(ev.total)) + '원';
+
+    $('#bet-line').textContent = '오늘의 내기 추천: 꼴찌가 ' + pickBet() + ' 쏘기!';
+
+    var bl = $('#best-line');
+    if (state.best) {
+      var bg = gradeOf(state.best.err, state.best.weight > state.best.target);
+      bl.innerHTML = '내 최고 기록: <b>' + state.best.err + 'g</b> 판정 오차 · ' + bg.name + ' (목표 ' + state.best.target + 'g)';
+    } else {
+      bl.textContent = '첫 기록을 저장했어요!';
+    }
+  }
+
+  /* ---------- 2인 결과 ---------- */
+  function finishDuo(rec1, rec2){
+    var p1 = evaluate(rec1, state.target); p1.items = rec1.items;
+    var p2 = evaluate(rec2, state.target); p2.items = rec2.items;
+    var winner = 0, title = '무승부!';
+    if (p1.judged < p2.judged) { winner = 1; title = '1P 승리!'; }
+    else if (p2.judged < p1.judged) { winner = 2; title = '2P 승리!'; }
+    var bet = pickBet();
+    var betLine = winner === 0
+      ? '무승부! 한 판 더 해서 꼴찌가 ' + bet + ' 쏘기!'
+      : '꼴찌 ' + (winner === 1 ? '2P' : '1P') + '가 ' + bet + ' 쏘기!';
+    var r = { mode:'duo', target: state.target, p1: p1, p2: p2, winner: winner, title: title, betLine: betLine, date: todayStr() };
+    state.lastResult = r;
+    renderDuoResult(r);
+    showScreen('result');
+  }
+
+  function renderDuoResult(r){
+    $('#res-solo').hidden = true;
+    $('#res-duo').hidden = false;
+    $('#res-kicker').textContent = '2인 대결 · 목표 ' + r.target + 'g';
+    $('#res-title').textContent = r.title;
+
+    var sides = [ { el:'#duo-1', w:'#d1-w', d:'#d1-delta', g:'#d1-grade', f:'#d1-flag', p:r.p1 },
+                  { el:'#duo-2', w:'#d2-w', d:'#d2-delta', g:'#d2-grade', f:'#d2-flag', p:r.p2 } ];
+    sides.forEach(function(s, idx){
+      var p = s.p;
+      var win = (idx === 0 && r.winner === 1) || (idx === 1 && r.winner === 2);
+      $(s.el).classList.toggle('win', win);
+      countUp($(s.w), p.total, 900);
+      $(s.d).textContent = deltaText(p);
+      $(s.g).textContent = p.grade.name + ' · 판정 오차 ' + p.judged + 'g';
+      $(s.f).hidden = !p.over;
+    });
+
+    $('#duo-target').textContent = '목표 ' + r.target + 'g · 판정 오차(초과 시 +20g)가 작은 쪽 승리';
+
+    $('#bd-summary').textContent = '재료별 실제 무게 보기 · 1P ' + r.p1.items.length + '개 / 2P ' + r.p2.items.length + '개';
+    var html = '<h3 class="bd-h">1P · ' + r.p1.total + 'g (' + deltaText(r.p1) + ', 판정 오차 ' + r.p1.judged + 'g)</h3>' + breakdownHtml(r.p1.items);
+    html += '<h3 class="bd-h">2P · ' + r.p2.total + 'g (' + deltaText(r.p2) + ', 판정 오차 ' + r.p2.judged + 'g)</h3>' + breakdownHtml(r.p2.items);
+    html += '<p class="breakdown-total">목표 <b>' + r.target + 'g</b> · 1P <b>' + r.p1.total + 'g</b> · 2P <b>' + r.p2.total + 'g</b></p>';
+    $('#breakdown-body').innerHTML = html;
+
+    $('#price-num').innerHTML = '1P 약 ' + comma(priceOf(r.p1.total)) + '원<br>2P 약 ' + comma(priceOf(r.p2.total)) + '원';
+    $('#bet-line').textContent = r.betLine;
+
+    if (r.winner === 0) {
+      $('#best-line').textContent = '오차까지 똑같아요 — 무승부! 최고 기록은 1인 도전에서 저장돼요.';
+    } else {
+      var w = r.winner === 1 ? r.p1 : r.p2;
+      $('#best-line').textContent = '승자의 판정 오차 ' + w.judged + 'g · 최고 기록은 1인 도전에서 저장돼요.';
+    }
+  }
+
+  /* ---------- 결과 공유(복사) ---------- */
+  function shareText(){
+    var r = state.lastResult;
+    if (!r) return '';
+    var lines = [];
+    lines.push('🍲 내 그릇 몇 g? — 다복향 마라탕');
+    if (r.mode === 'solo') {
+      lines.push('1인 도전 · 목표 ' + r.target + 'g');
+      lines.push('내 그릇: ' + r.total + 'g (' + deltaText(r) + ') · ' + r.grade.name);
+      lines.push('예상 금액: 약 ' + comma(priceOf(r.total)) + '원');
+    } else {
+      lines.push('2인 대결 · 목표 ' + r.target + 'g');
+      lines.push('1P: ' + r.p1.total + 'g (' + deltaText(r.p1) + ') · ' + r.p1.grade.name);
+      lines.push('2P: ' + r.p2.total + 'g (' + deltaText(r.p2) + ') · ' + r.p2.grade.name);
+      lines.push('결과: ' + r.title + ' — ' + r.betLine);
+    }
+    lines.push('너도 해 보기 → ' + URL_GAME);
+    return lines.join('\n');
+  }
+  function copyText(text){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){
+        toast('결과를 복사했어요!');
+      }, function(){
+        fallbackCopy(text);
+      });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text){
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch(e){ ok = false; }
+    toast(ok ? '결과를 복사했어요!' : '복사가 안 됐어요. 화면을 길게 눌러 복사해 주세요.');
+  }
+
+  /* ---------- 이벤트 연결 ---------- */
+  function bindEvents(){
+    $$('.seg-btn').forEach(function(b){
+      b.addEventListener('click', function(){
+        var t = Number(b.dataset.target);
+        if (TARGETS.indexOf(t) === -1) return;
+        state.target = t;
+        persistPref();
+        reflectStartUI();
+      });
+    });
+    $$('.mode-card').forEach(function(b){
+      b.addEventListener('click', function(){
+        state.mode = b.dataset.mode === 'duo' ? 'duo' : 'solo';
+        persistPref();
+        reflectStartUI();
+      });
+    });
+    $('#btn-start').addEventListener('click', beginGame);
+
+    $('#practice-toggle').addEventListener('change', function(e){
+      state.practice = !!e.target.checked;
+      updatePlayUI();
+      if (state.practice) toast('연습 모드 ON — 무게가 보여요 (기록 미저장)');
+    });
+    $('#btn-undo').addEventListener('click', undoIngredient);
+    $('#btn-clear').addEventListener('click', clearBowl);
+    $('#btn-weigh').addEventListener('click', weigh);
+
+    $('#btn-p2-start').addEventListener('click', function(){
+      state.turn = 2;
+      state.items = [];
+      renderBowl(false);
+      updatePlayHead();
+      updatePlayUI();
+      showScreen('play');
+    });
+    $('#btn-handoff-cancel').addEventListener('click', function(){
+      state.bowls = { 1:null, 2:null };
+      showScreen('start');
+      reflectStartUI();
+    });
+
+    $('#btn-again').addEventListener('click', beginGame);
+    $('#btn-home').addEventListener('click', function(){
+      showScreen('start');
+      reflectStartUI();
+    });
+    $('#btn-copy').addEventListener('click', function(){
+      var t = shareText();
+      if (!t) { toast('복사할 결과가 없어요'); return; }
+      copyText(t);
+    });
+  }
+
+  /* ---------- 초기화 ---------- */
+  buildIngredients();
+  bindEvents();
+  reflectStartUI();
+  updatePlayUI();
+  showScreen('start');
+})();
+</script>
+</body>
+</html>
